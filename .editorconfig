@@ -11,8 +11,13 @@ trim_trailing_whitespace = true
 [*.md]
 trim_trailing_whitespace = false
 
-[*.{yml,yaml}]
+[*.{yml,yaml,toml}]
 indent_size = 2
 
-[compose.yaml]
+[frontend/**/*.{svelte,ts,js,json,css,html}]
+indent_style = tab
+indent_size = 4
+
+[backend/**/*.rs]
+indent_style = space
 indent_size = 4

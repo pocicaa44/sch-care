@@ -1,0 +1,341 @@
+@import "tailwindcss";
+
+/*
+ * SCH Care Semantic Design System (DESIGN.md)
+ * Two role identities (student / admin) x two appearance modes (light / dark).
+ * WCAG AA adjustments: solid success/warning badges use #15803D/#B45309 (5.02:1 vs white)
+ * instead of #16A34A (3.30:1) / #D97706 (3.19:1) for readable small text.
+ */
+
+:root {
+	--font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+	/* Spacing scale (4px base) */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 20px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-10: 40px;
+	--space-12: 48px;
+	--space-16: 64px;
+
+	/* Shape */
+	--radius-btn: 8px;
+	--radius-input: 8px;
+	--radius-card: 10px;
+	--radius-dialog: 12px;
+	--radius-badge: 6px;
+
+	/* Layout */
+	--sidebar-w: 240px;
+	--sidebar-w-collapsed: 72px;
+	--header-h: 64px;
+
+	/* Light neutrals */
+	--color-background: #F8FAFC;
+	--color-surface: #FFFFFF;
+	--color-surface-elevated: #F1F5F9;
+	--color-text-primary: #172033;
+	--color-text-secondary: #64748B;
+	--color-border: #E2E8F0;
+	--color-border-strong: #94A3B8;
+
+	/* Role default: student */
+	--color-primary: #2563EB;
+	--color-primary-hover: #1D4ED8;
+	--color-primary-soft: #EFF6FF;
+	--color-primary-ink: #1E40AF;
+	--color-on-primary: #FFFFFF;
+
+	/* Semantic status colors (paired with text/icon, never color alone) */
+	--color-success: #16A34A;
+	--color-success-solid: #15803D;
+	--color-success-soft: #DCFCE7;
+	--color-success-ink: #166534;
+
+	--color-warning: #D97706;
+	--color-warning-solid: #B45309;
+	--color-warning-soft: #FEF3C7;
+	--color-warning-ink: #92400E;
+
+	--color-danger: #DC2626;
+	--color-danger-solid: #B91C1C;
+	--color-danger-soft: #FEE2E2;
+	--color-danger-ink: #991B1B;
+
+	--color-info-soft: #E0F2FE;
+	--color-info-ink: #075985;
+
+	/* Overlay elevation only */
+	--shadow-overlay: 0 10px 25px -5px rgba(15, 23, 42, 0.14), 0 4px 10px -6px rgba(15, 23, 42, 0.08);
+	--color-scrim: rgba(15, 23, 42, 0.45);
+}
+
+/* Admin / Superadmin identity (light) */
+:root[data-role="admin"] {
+	--color-primary: #0F766E;
+	--color-primary-hover: #115E59;
+	--color-primary-soft: #F0FDFA;
+	--color-primary-ink: #115E59;
+	--color-on-primary: #FFFFFF;
+}
+
+/* Dark appearance foundation */
+:root[data-theme="dark"] {
+	--color-background: #0B1120;
+	--color-surface: #111827;
+	--color-surface-elevated: #1E293B;
+	--color-text-primary: #F1F5F9;
+	--color-text-secondary: #94A3B8;
+	--color-border: #273449;
+	--color-border-strong: #475569;
+
+	--color-primary: #60A5FA;
+	--color-primary-hover: #93C5FD;
+	--color-primary-soft: #172554;
+	--color-primary-ink: #BFDBFE;
+	--color-on-primary: #0B1120;
+
+	--color-success: #4ADE80;
+	--color-success-solid: #15803D;
+	--color-success-soft: #052E16;
+	--color-success-ink: #86EFAC;
+
+	--color-warning: #FBBF24;
+	--color-warning-solid: #B45309;
+	--color-warning-soft: #451A03;
+	--color-warning-ink: #FDE68A;
+
+	--color-danger: #F87171;
+	--color-danger-solid: #B91C1C;
+	--color-danger-soft: #450A0A;
+	--color-danger-ink: #FCA5A5;
+
+	--color-info-soft: #082F49;
+	--color-info-ink: #7DD3FC;
+
+	--shadow-overlay: 0 12px 28px -4px rgba(0, 0, 0, 0.55);
+	--color-scrim: rgba(2, 6, 23, 0.72);
+}
+
+/* Admin / Superadmin identity (dark) */
+:root[data-role="admin"][data-theme="dark"] {
+	--color-primary: #2DD4BF;
+	--color-primary-hover: #5EEAD4;
+	--color-primary-soft: #042F2E;
+	--color-primary-ink: #99F6E4;
+	--color-on-primary: #0B1120;
+}
+
+@layer base {
+	html {
+		font-family: var(--font-sans);
+		background-color: var(--color-background);
+		color: var(--color-text-primary);
+		font-size: 14px;
+		line-height: 1.5;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	body {
+		margin: 0;
+		min-height: 100dvh;
+		background-color: var(--color-background);
+		color: var(--color-text-primary);
+		overflow-x: hidden;
+	}
+
+	/* R-39: pointer cursor on enabled interactive controls, not-allowed on disabled */
+	a[href],
+	button:not(:disabled),
+	summary,
+	select:not(:disabled),
+	label[for],
+	label:has(> input[type="checkbox"]:not(:disabled)),
+	label:has(> input[type="radio"]:not(:disabled)),
+	input[type="checkbox"]:not(:disabled),
+	input[type="radio"]:not(:disabled),
+	[role="button"]:not([aria-disabled="true"]),
+	[role="tab"]:not([aria-disabled="true"]),
+	[role="switch"]:not([aria-disabled="true"]) {
+		cursor: pointer;
+	}
+
+	button:disabled,
+	select:disabled,
+	input:disabled,
+	textarea:disabled,
+	[aria-disabled="true"] {
+		cursor: not-allowed;
+	}
+
+	/* R-32: crisp high-contrast focus indicator across both themes */
+	:focus-visible {
+		outline: 2px solid var(--color-primary);
+		outline-offset: 2px;
+	}
+
+	.tabular-nums {
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			animation-duration: 0.01ms !important;
+			animation-iteration-count: 1 !important;
+			transition-duration: 0.01ms !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}
+
+/* Shared semantic component primitives */
+.card {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-card);
+}
+
+.btn-primary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: var(--radius-btn);
+	background-color: var(--color-primary);
+	color: var(--color-on-primary);
+	font-size: 14px;
+	font-weight: 600;
+	border: 1px solid transparent;
+	transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+	background-color: var(--color-primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+	opacity: 0.9;
+}
+
+.btn-primary:disabled {
+	opacity: 0.5;
+}
+
+.btn-outline {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: var(--radius-btn);
+	background-color: var(--color-surface);
+	color: var(--color-text-primary);
+	border: 1px solid var(--color-border-strong);
+	font-size: 14px;
+	font-weight: 500;
+	transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-outline:hover:not(:disabled) {
+	background-color: var(--color-surface-elevated);
+}
+
+.btn-outline:disabled {
+	opacity: 0.5;
+}
+
+.btn-ghost {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: var(--radius-btn);
+	background-color: transparent;
+	color: var(--color-text-secondary);
+	border: 1px solid transparent;
+	font-size: 14px;
+	font-weight: 500;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+	background-color: var(--color-surface-elevated);
+	color: var(--color-text-primary);
+}
+
+.btn-danger {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: var(--radius-btn);
+	background-color: var(--color-danger-solid);
+	color: #FFFFFF;
+	border: 1px solid transparent;
+	font-size: 14px;
+	font-weight: 600;
+	transition: opacity 150ms ease;
+}
+
+.btn-danger:hover:not(:disabled) {
+	opacity: 0.92;
+}
+
+.btn-danger:disabled {
+	opacity: 0.5;
+}
+
+.field-label {
+	display: block;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--color-text-primary);
+	margin-bottom: 6px;
+}
+
+.field-input {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 12px;
+	border-radius: var(--radius-input);
+	border: 1px solid var(--color-border-strong);
+	background-color: var(--color-surface);
+	color: var(--color-text-primary);
+	font-size: 14px;
+	transition: border-color 150ms ease;
+}
+
+.field-input::placeholder {
+	color: var(--color-text-secondary);
+}
+
+.field-input:focus {
+	border-color: var(--color-primary);
+}
+
+.field-error {
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--color-danger-ink);
+	margin-top: 4px;
+}
+
+.field-hint {
+	font-size: 12px;
+	color: var(--color-text-secondary);
+	margin-top: 4px;
+}

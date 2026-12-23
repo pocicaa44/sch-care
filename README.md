@@ -1,85 +1,68 @@
-# SCHCare - Sistem Manajemen Laporan Sekolah
+# SCH Care
 
-SCHCare adalah aplikasi manajemen laporan berbasis web dan API yang memungkinkan **siswa** melaporkan masalah di lingkungan sekolah dengan bukti foto. **Admin** dapat memproses, memberi tanggapan, dan melampirkan dokumentasi. Status laporan berubah secara **real‑time** tanpa refresh halaman. Laporan selesai/ditolak akan otomatis dihapus sesuai durasi yang dipilih siswa. Dibangun dengan **Laravel 12**, **Livewire 4**, **Bootstrap 5**, **MySQL**, dan siap diintegrasikan ke aplikasi **Android** via REST API.
+Sistem manajemen pelaporan masalah dan fasilitas sekolah berbasis modular monolith, dibangun untuk berjalan ringan pada perangkat keras terbatas (**Intel Celeron N2840, 8 GB RAM, Debian 13**).
 
----
+## Arsitektur & Stack
 
-## 📌 Fitur Utama
+- **Backend (`backend/`)**: Rust + Axum `0.8` + SQLx `0.8` + PostgreSQL + OpenAPI (`utoipa 5`) + Argon2id + image pipeline WebP.
+- **Frontend (`frontend/`)**: Svelte `5` (runes) + SvelteKit `3` (`@sveltejs/adapter-static`) + Tailwind CSS `4` + Bits UI + Chart.js + Vitest.
+- **Deployment (`deploy/`)**: Binary native Rust + aset statis SvelteKit + Caddy + systemd + PostgreSQL + backup otomatis terverifikasi SHA-256 (`age`/`gpg` opsional).
 
-### 👨‍🎓 Siswa
-- Registrasi & login (role `siswa`)
-- Buat laporan: judul, deskripsi, lokasi, **multiple images** (maks 5, 10MB per file)
-- Lihat daftar laporan sendiri (paginasi, filter status, pencarian)
-- Edit laporan (hanya status `pending`) – edit teks, hapus/tambah gambar
-- Hapus laporan (hanya status `pending`)
-- Atur durasi **auto‑delete** laporan selesai/ditolak (3, 7, 14, 21, 30 hari)
-- Hapus akun (dengan konfirmasi password)
+## Struktur Repositori
 
-### 👨‍💼 Admin
-- Login khusus (role `admin`)
-- Dashboard statistik + tabel semua laporan (filter status, pencarian)
-- Detail laporan: lihat informasi, gambar, tanggapan
-- Ubah status laporan (`diproses`, `selesai`, `ditolak`)
-- Beri tanggapan + lampirkan file gambar
-- Hapus laporan permanen **hanya setelah siswa menghapusnya**
-- Lihat daftar user siswa, hapus akun siswa
+- `backend/`: REST API `/api/v1/*`, OpenAPI `/api/openapi.json`, migrasi SQLx (`backend/migrations/`), dan CLI (`serve`, `migrate`, `create-superadmin`, `record-backup`, `dump-openapi`).
+- `frontend/`: SPA SvelteKit dengan dua tema role (Student `#2563EB`, Admin/Superadmin `#0F766E`) dan dua mode tampilan (Light & Dark).
+- `deploy/`: `Caddyfile`, unit `systemd`, skrip `backup.sh`, dan panduan produksi Debian 13 (`deploy/README.md`).
+- Dokumentasi acuan: `PRD.md`, `DESIGN.md`, `PROJECT_CONTEXT.md`, `AGENTS.md`, dan `BASE.md` (arsip audit implementasi Laravel sebelumnya).
 
-### ⚡ Real‑time & Interaktif
-- Dashboard admin & siswa menggunakan **Livewire** dengan polling otomatis (tanpa refresh)
-- Filter dan pencarian berjalan **instan** (debounce 500ms)
-- Pagination mulus tanpa reload halaman
-- Badge "Baru" pada laporan yang belum dibaca admin, hilang setelah dibuka
+## Prasyarat Pengembangan
 
-### 📷 Optimasi Gambar
-- Ukuran gambar diperkecil (resize max 1200px, kompres 70%) saat upload menggunakan **Intervention Image 4**
-- `loading="lazy"` untuk thumbnail di daftar laporan
+- Rust (`cargo`, `rustc` 1.82+)
+- Node.js 22+ & `npm`
+- PostgreSQL 15+ (Debian 13 menyediakan PostgreSQL 17)
 
-### 🔌 API (untuk Android)
-- REST API dengan **Laravel Sanctum** (token authentication)
-- Endpoint: login, register, CRUD laporan, pengaturan user, hapus akun, FCM token
-- Response JSON + pagination metadata
+## Menjalankan Secara Lokal
 
----
-
-## 📦 Prasyarat
-
-- PHP >= 8.3
-- Composer
-- Node.js & NPM
-- MySQL / MariaDB
-- Ekstensi PHP: `gd`, `pdo_mysql`, `bcmath`, `ctype`, `json`, `mbstring`, `tokenizer`, `xml`, `fileinfo`
-- (Opsional) Redis untuk queue jika diperlukan
-
----
-
-## 🚀 Panduan Instalasi
-
-### 1. Clone repository
-
+### 1. Backend
 ```bash
-git clone https://github.com/pocicaa44/sch-care.git
-cd sch-care
-```
-### 2. Install dependensi PHP & Node
-
-```bash
-composer install
-npm install 
-```
-### 3. Konfigurasi environment
-
-```bash
+cd backend
 cp .env.example .env
+# Atur DATABASE_URL dan COOKIE_SECURE=false untuk HTTP lokal
+cargo run -- migrate
+
+# Provisioning akun superadmin awal (tidak ada registrasi publik)
+export SCH_CARE_BOOTSTRAP_PASSWORD='ganti-password-kuat'
+cargo run -- create-superadmin --username superadmin --name "Superadmin Sekolah"
+unset SCH_CARE_BOOTSTRAP_PASSWORD
+
+cargo run -- serve
 ```
-### 4. Generate key & migrate database
+
+### 2. Frontend
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+Dev server (`http://localhost:5173`) mem-proxy `/api` ke `http://127.0.0.1:8080`.
+
+## Pengujian & Build
 
 ```bash
-php artisan key:generate
-php artisan migrate --seed   # seeder akan membuat akun admin
-php artisan storage:link
-```
-### 5. Jalankan server development
+# Backend
+cd backend
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --no-fail-fast
+cargo build --release --locked
 
-```bash
-php artisan serve
+# Frontend
+cd frontend
+npm run check
+npm test
+npm run build
 ```
+
+## Deployment Produksi
+
+Lihat panduan lengkap instalasi, konfigurasi environment, PostgreSQL, Caddy, systemd, backup otomatis, dan rollback di `deploy/README.md`.

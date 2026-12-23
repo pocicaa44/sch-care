@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "openfang-rust-expert": {
+      "version": "1.0.0",
+      "installedAt": "2026-12-23T07:04:13.155Z",
+      "platform": "opencode",
+      "contentHash": "b4f046fc17b77961665bca71e61f6b5ea0fe62023e36123372e4e5bbbacee02b"
+    }
+  }
+}

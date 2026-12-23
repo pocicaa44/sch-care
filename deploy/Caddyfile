@@ -1,0 +1,45 @@
+# SCH Care Caddyfile (Debian 13)
+# Replace sch-care.example.sch.id with your real school domain or LAN hostname.
+
+sch-care.example.sch.id {
+	encode zstd gzip
+
+	# Security headers for static frontend HTML/JS/CSS
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	# Reverse proxy API traffic to native Rust/Axum binary on loopback
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8080 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# Serve static SvelteKit frontend directly (minimal RAM on Celeron N2840)
+	handle {
+		root * /srv/sch-care/web
+		try_files {path} /index.html
+		file_server
+
+		@immutable path /_app/immutable/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+		@html path / /index.html
+		header @html Cache-Control "no-cache"
+	}
+
+	log {
+		output file /var/log/caddy/sch-care.log {
+			roll_size 10mb
+			roll_keep 5
+		}
+	}
+}

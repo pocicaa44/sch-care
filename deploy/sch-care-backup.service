@@ -1,0 +1,13 @@
+[Unit]
+Description=SCH Care Encrypted Backup & Integrity Check
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=schcare
+Group=schcare
+EnvironmentFile=/etc/sch-care/backend.env
+EnvironmentFile=/etc/sch-care/backup.env
+ExecStart=/srv/sch-care/bin/backup.sh
+Nice=15
+IOSchedulingClass=idle
